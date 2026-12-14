@@ -27,25 +27,40 @@ router.get('/health', async (req, res) => {
         },
     };
 
-    try {
-        await prisma.$queryRaw`SELECT 1`;
-        checks.services.database = 'ok';
-    } catch (err) {
-        checks.status = 'degraded';
-        checks.services.database = 'error';
-        logger.error({ err }, 'health check: database unreachable');
-    }
+    await Promise.all([
+        (async () => {
+            const databaseStart = Date.now();
+            try {
+                await prisma.$queryRaw`SELECT 1`;
+                checks.services.database = 'ok';
+            } catch (err) {
+                checks.status = 'degraded';
+                checks.services.database = 'error';
+                logger.error({ err }, 'health check: database unreachable');
+            } finally {
+                logger.info({
+                    duration: `${Date.now() - databaseStart}ms`,
+                }, 'health check: database query completed');
+            }
+        })(),
+        (async () => {
+            const redisStart = Date.now();
+            try {
+                await redis.ping();
+                checks.services.redis = 'ok';
+            } catch (err) {
+                checks.status = 'degraded';
+                checks.services.redis = 'error';
+                logger.error({ err }, 'health check: Redis unreachable');
+            } finally {
+                logger.info({
+                    duration: `${Date.now() - redisStart}ms`,
+                }, 'health check: Redis ping completed');
+            }
+        })(),
+    ]);
 
-    try {
-        await redis.ping();
-        checks.services.redis = 'ok';
-    } catch (err) {
-        checks.status = 'degraded';
-        checks.services.redis = 'error';
-        logger.error({ err }, 'health check: Redis unreachable');
-    }
-
-    const statusCode = checks.services.database === 'ok' ? 200 : 503;
+    const statusCode = checks.status === 'ok' ? 200 : 503;
     res.status(statusCode).json(checks);
 });
 

@@ -1,4 +1,5 @@
 const { prisma } = require('../../config/database.Config');
+const logger = require('../../config/logger');
 const { Resend } = require('resend');
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -15,6 +16,11 @@ async function createNotificationLog({ submission, type = 'email', status = 'PEN
 
 const sendSubmissionNotification = async ({ submission, form }) => {
     if (process.env.NODE_ENV === 'test') {
+        return;
+    }
+
+    if (process.env.STUB_EMAIL === 'true') {
+        logger.info({ submissionId: submission.id }, 'Submission email stubbed');
         return;
     }
 
