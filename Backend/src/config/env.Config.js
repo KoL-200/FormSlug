@@ -10,6 +10,7 @@ const envSchema = z.object({
     JWT_ACCESS_EXPIRATION: z.string().default('15m'),
     JWT_REFRESH_EXPIRATION: z.string().default('7d'),
     RESEND_API_KEY: z.string().min(1, 'RESEND_API_KEY is required'),
+    STUB_EMAIL: z.enum(['true', 'false']).default('false'),
     UPSTASH_REDIS_REST_URL: z.string().url('UPSTASH_REDIS_REST_URL must be a valid URL'),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1, 'UPSTASH_REDIS_REST_TOKEN is required'),
 });

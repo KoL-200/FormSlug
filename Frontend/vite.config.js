@@ -3,19 +3,20 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-
-  console.log('BACKEND URL =>', JSON.stringify(env.VITE_BACKEND_URL));
+  const backendTarget = env.VITE_BACKEND_URL || 'http://localhost:3000';
 
   return {
     plugins: [react()],
     server: {
+      host: '0.0.0.0',
+      allowedHosts: 'all',
       proxy: {
         '/api': {
-          target: env.VITE_BACKEND_URL,
+          target: backendTarget,
           changeOrigin: true,
         },
         '/f': {
-          target: env.VITE_BACKEND_URL,
+          target: backendTarget,
           changeOrigin: true,
         },
       },
