@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   Copy,
@@ -28,7 +29,7 @@ Content-Type: application/json
   webhook: {
     label: 'Webhook event',
     code: `POST https://api.yoursite.dev/hooks/formslug
-X-Webhook-Signature: t=1764681200,v1=7f4b2c8e...
+X-Webhook-Signature: 7f4b2c8e19d3a04b8e21...
 
 {
   "event": "submission.created",
@@ -64,7 +65,7 @@ function Field({ id, label, type = 'text', value, onChange, placeholder, icon: I
   );
 }
 
-export function AuthView({ initialMode = 'register', onAuthenticated }) {
+export function AuthView({ initialMode = 'register', onBackToLanding, onAuthenticated }) {
   const [mode, setMode] = useState(initialMode);
   const [studioTab, setStudioTab] = useState('hosted');
   const [demoName, setDemoName] = useState('Ada Lovelace');
@@ -170,10 +171,17 @@ export function AuthView({ initialMode = 'register', onAuthenticated }) {
         <div className="studio-story-grid" aria-hidden="true" />
 
         <div className="studio-story-top">
-          <BrandMark light />
-          <a className="studio-docs-link" href={API_DOCS_URL} target="_blank" rel="noreferrer">
-            API Docs <ExternalLink size={13} />
-          </a>
+          <BrandMark light onClick={onBackToLanding} />
+          <div className="studio-story-top-actions">
+            {onBackToLanding && (
+              <button type="button" className="studio-docs-link studio-back-btn" onClick={onBackToLanding}>
+                <ArrowLeft size={13} /> Overview
+              </button>
+            )}
+            <a className="studio-docs-link" href={API_DOCS_URL} target="_blank" rel="noreferrer">
+              API Docs <ExternalLink size={13} />
+            </a>
+          </div>
         </div>
 
         <div className="studio-story-copy">
@@ -296,8 +304,15 @@ export function AuthView({ initialMode = 'register', onAuthenticated }) {
 
       <section className="studio-auth-panel" aria-label="Account access">
         <div className="studio-mobile-bar">
-          <BrandMark />
-          <a href={API_DOCS_URL} target="_blank" rel="noreferrer">API Docs</a>
+          <BrandMark onClick={onBackToLanding} />
+          <div className="studio-mobile-actions">
+            {onBackToLanding && (
+              <button type="button" className="studio-mobile-back" onClick={onBackToLanding}>
+                Overview
+              </button>
+            )}
+            <a href={API_DOCS_URL} target="_blank" rel="noreferrer">API Docs</a>
+          </div>
         </div>
 
         <div className="auth-card">

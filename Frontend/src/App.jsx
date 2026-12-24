@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest, restoreSession, setActiveAccessToken } from './lib/api.js';
+import { LandingPage } from './components/LandingPage.jsx';
 import { AuthView } from './components/AuthView.jsx';
 import { Dashboard } from './components/Dashboard.jsx';
 import { FormBuilder } from './components/FormBuilder.jsx';
@@ -8,8 +9,8 @@ import { PublicFormPage } from './components/PublicFormPage.jsx';
 export { PublicFormPage };
 
 export default function App() {
-  const [page, setPage] = useState('auth');
-  const [authMode, setAuthMode] = useState('login');
+  const [page, setPage] = useState('landing');
+  const [authMode, setAuthMode] = useState('register');
   const [accessToken, setAccessToken] = useState('');
   const [user, setUser] = useState(null);
   const [isRestoringSession, setIsRestoringSession] = useState(true);
@@ -26,7 +27,7 @@ export default function App() {
         setPage('dashboard');
       })
       .catch(() => {
-        // Keep visitor on sign-in studio if refresh cookie is absent or expired
+        // Keep visitor on landing page if refresh cookie is absent or expired
       })
       .finally(() => {
         if (isMounted) setIsRestoringSession(false);
@@ -46,7 +47,7 @@ export default function App() {
       setAccessToken('');
       setUser(null);
       setAuthMode('login');
-      setPage('auth');
+      setPage('landing');
     }
   }
 
@@ -85,13 +86,29 @@ export default function App() {
     );
   }
 
+  if (page === 'auth') {
+    return (
+      <AuthView
+        initialMode={authMode}
+        onBackToLanding={() => setPage('landing')}
+        onAuthenticated={({ token, user: signedInUser }) => {
+          setAccessToken(token);
+          setUser(signedInUser);
+          setPage('dashboard');
+        }}
+      />
+    );
+  }
+
   return (
-    <AuthView
-      initialMode={authMode}
-      onAuthenticated={({ token, user: signedInUser }) => {
-        setAccessToken(token);
-        setUser(signedInUser);
-        setPage('dashboard');
+    <LandingPage
+      onGetStarted={() => {
+        setAuthMode('register');
+        setPage('auth');
+      }}
+      onSignIn={() => {
+        setAuthMode('login');
+        setPage('auth');
       }}
     />
   );
